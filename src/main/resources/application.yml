@@ -12,7 +12,7 @@ polling:
   t: 15
   format: json
   file: out.json
-  mode: append
+  mode: new
   sources:
     usgs:
       - limit: "5"

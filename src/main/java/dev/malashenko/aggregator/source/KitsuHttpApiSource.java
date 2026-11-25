@@ -28,11 +28,6 @@ public class KitsuHttpApiSource extends HttpApiSource {
 	}
 
 	@Override
-	public Map<String, String> defaultParams() {
-		return Map.of("page[limit]", "5");
-	}
-
-	@Override
 	public List<DataRecord> fetch(Map<String, String> parameters) throws IOException, InterruptedException {
 		String url = buildUrl(BASE_URL, parameters);
 		log.debug("Fetching Kitsu data from: {}", url);

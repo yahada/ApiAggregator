@@ -27,11 +27,6 @@ public class EarthquakeUsgsHttpApiSource extends HttpApiSource {
 	}
 
 	@Override
-	public Map<String, String> defaultParams() {
-		return Map.of("limit", "5", "orderby", "time");
-	}
-
-	@Override
 	public List<DataRecord> fetch(Map<String, String> parameters) throws IOException, InterruptedException {
 		String url = buildUrl(BASE_URL, parameters);
 		log.debug("Fetching USGS data from: {}", url);

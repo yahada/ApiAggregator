@@ -28,11 +28,6 @@ public class HackerNewsHttpApiSource extends HttpApiSource {
 	}
 
 	@Override
-	public Map<String, String> defaultParams() {
-		return Map.of("query", "java", "hitsPerPage", "100");
-	}
-
-	@Override
 	public List<DataRecord> fetch(Map<String, String> parameters) throws IOException, InterruptedException {
 		String url = buildUrl(BASE_URL, parameters);
 		log.debug("Fetching HackerNews data from: {}", url);

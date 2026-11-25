@@ -37,15 +37,4 @@ public class AppConfig {
 	public ApiSourceRegistry apiSourceRegistry(HttpResponder httpResponder, ObjectMapper objectMapper) {
 		return new ApiSourceRegistry(httpResponder, objectMapper);
 	}
-
-	@Bean
-	public ThreadPoolTaskScheduler pollingTaskScheduler(PollingConfig config) {
-		ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
-		scheduler.setPoolSize(config.getN());
-		scheduler.setThreadNamePrefix("polling-");
-		scheduler.setWaitForTasksToCompleteOnShutdown(true);
-		scheduler.setAwaitTerminationSeconds(15);
-		scheduler.setRemoveOnCancelPolicy(true);
-		return scheduler;
-	}
 }

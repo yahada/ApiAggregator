@@ -1,5 +1,6 @@
 package dev.malashenko.aggregator.scheduling;
 
+import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -12,11 +13,10 @@ import java.util.Map;
 @Getter
 @ConfigurationProperties(prefix = "polling")
 public class PollingConfig {
-	private int n = 3;
-	private int t = 15;
-	private String format = "json";
-	private String file = "out.json";
-	private String mode = "new";
-	private Map<String, List<Map<String, String>>> sources = new LinkedHashMap<>();
-
+	private int n;
+	private int t;
+	private String format;
+	private String file;
+	private String mode;
+	private Map<String, List<Map<String, String>>> sources;
 }

@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 
 public abstract class HttpApiSource {
-	public abstract Map<String, String> defaultParams();
 
 	public abstract List<DataRecord> fetch(Map<String, String> parameters) throws IOException, InterruptedException;
 

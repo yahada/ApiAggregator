@@ -1,6 +1,6 @@
 package dev.malashenko.aggregator.rest;
 
-import dev.malashenko.aggregator.rest.dto.MessageResponse;
+import dev.malashenko.aggregator.model.DataRecord;
 import dev.malashenko.aggregator.rest.dto.PollingStatusResponse;
 import dev.malashenko.aggregator.rest.dto.StartPollingRequest;
 import dev.malashenko.aggregator.scheduling.PollingConfig;
@@ -26,16 +26,14 @@ public class PollingController {
 	}
 
 	@PostMapping("/start")
-	public ResponseEntity<MessageResponse> start(@RequestBody(required = false) StartPollingRequest request)
-		throws IOException {
+	public ResponseEntity<String> start(@RequestBody(required = false) StartPollingRequest request) throws IOException {
 		try {
 			scheduler.start(createConfigToRun(request));
-			return ResponseEntity.ok(new MessageResponse("Polling started"));
+			return ResponseEntity.ok("Polling started");
 		} catch (IllegalStateException exception) {
-			return ResponseEntity.status(HttpStatus.CONFLICT)
-				       .body(new MessageResponse(exception.getMessage()));
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
 		} catch (IllegalArgumentException exception) {
-			return ResponseEntity.badRequest().body(new MessageResponse("Error: " + exception.getMessage()));
+			return ResponseEntity.badRequest().body(exception.getMessage());
 		}
 	}
 
@@ -48,20 +46,22 @@ public class PollingController {
 		config.setMode(request == null || request.mode() == null ? defaultConfig.getMode() : request.mode());
 
 		Map<String, List<Map<String, String>>> sources = new LinkedHashMap<>(defaultConfig.getSources());
+
 		if (request != null && request.sources() != null) {
 			sources.putAll(request.sources());
 		}
+
 		config.setSources(sources);
 		return config;
 	}
 
 	@PostMapping("/stop")
-	public ResponseEntity<MessageResponse> stop() {
+	public ResponseEntity<String> stop() {
 		if (!scheduler.isRunning()) {
-			return ResponseEntity.badRequest().body(new MessageResponse("Polling is not running"));
+			return ResponseEntity.status(HttpStatus.CONFLICT).body("Polling is not running");
 		}
 		scheduler.stop();
-		return ResponseEntity.ok(new MessageResponse("Polling stopped"));
+		return ResponseEntity.ok("Polling stopped");
 	}
 
 	@GetMapping("/status")
@@ -70,5 +70,14 @@ public class PollingController {
 		int n = running ? scheduler.getCurrentN() : defaultConfig.getN();
 		int t = running ? scheduler.getCurrentT() : defaultConfig.getT();
 		return ResponseEntity.ok(new PollingStatusResponse(running, n, t, scheduler.getActiveSources()));
+	}
+
+	@GetMapping("/data")
+	public ResponseEntity<?> getData(@RequestParam(required = false) String source) throws IOException {
+		try {
+			return ResponseEntity.ok(scheduler.readData(source));
+		} catch (IllegalArgumentException exception) {
+			return ResponseEntity.badRequest().body("Error: " + exception.getMessage());
+		}
 	}
 }
