@@ -1,10 +1,6 @@
 plugins {
     id 'java'
-    id 'application'
-}
-
-application {
-    mainClass = 'dev.malashenko.aggregator.Main'
+    id 'org.springframework.boot' version '3.2.9'
 }
 
 group = 'dev.malashenko'
@@ -20,15 +16,21 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'org.projectlombok:lombok:1.18.48'
-    annotationProcessor 'org.projectlombok:lombok:1.18.48'
+    implementation 'org.springframework.boot:spring-boot-starter-web:3.2.9'
 
-    implementation 'org.slf4j:slf4j-api:2.0.17'
-    runtimeOnly 'org.slf4j:slf4j-simple:2.0.17'
+    compileOnly 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor 'org.projectlombok:lombok:1.18.30'
 
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.1'
-    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.19.1'
-    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.19.1'
-    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.19.1'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.16.0'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.16.0'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.16.0'
     implementation 'org.apache.commons:commons-csv:1.11.0'
+    implementation 'org.slf4j:slf4j-api:2.0.9'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test:3.2.9'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.3'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
 }

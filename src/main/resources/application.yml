@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+logging:
+  file:
+    name: logs/aggregator.log
+  pattern:
+    file: "%d{HH:mm:ss.SSS} %msg%n"
+
+polling:
+  n: 3
+  t: 15
+  format: json
+  file: out.json
+  mode: append
+  sources:
+    usgs:
+      - limit: "5"
+        orderby: time
+      - minmagnitude: "4.5"
+        limit: "5"
+    hackernews:
+      - query: java
+        hitsPerPage: "10"
+      - query: spring
+        hitsPerPage: "10"
+    kitsu:
+      - page[limit]: "5"
+      - filter[status]: current
+        page[limit]: "5"

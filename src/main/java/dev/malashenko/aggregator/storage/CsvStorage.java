@@ -37,7 +37,7 @@ public class CsvStorage implements DataStorage {
 	}
 
 	@Override
-	public void save(List<DataRecord> records, WriteMode mode) throws IOException {
+	public synchronized void save(List<DataRecord> records, WriteMode mode) throws IOException {
 		List<DataRecord> data = new ArrayList<>();
 
 		if (mode == WriteMode.APPEND) {
@@ -73,7 +73,7 @@ public class CsvStorage implements DataStorage {
 	}
 
 	@Override
-	public List<DataRecord> readAll() throws IOException {
+	public synchronized List<DataRecord> readAll() throws IOException {
 		if (Files.notExists(path) || Files.size(path) == 0) {
 			log.debug("CSV file not found or empty: {}", path);
 			return List.of();
