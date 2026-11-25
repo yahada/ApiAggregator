@@ -1,13 +1,11 @@
 package dev.malashenko.aggregator.source;
 
-import lombok.extern.slf4j.Slf4j;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.malashenko.aggregator.http.HttpResponder;
 
 import java.util.Map;
 
-@Slf4j
 public class ApiSourceRegistry {
 	private final Map<String, HttpApiSource> sources;
 

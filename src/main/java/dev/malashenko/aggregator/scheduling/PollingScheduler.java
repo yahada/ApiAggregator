@@ -27,7 +27,6 @@ public class PollingScheduler {
 
 	private final ApiSourceRegistry registry;
 	private final StorageFactory storageFactory;
-	private final PollingConfig defaultConfig;
 
 	private ScheduledExecutorService executor;
 	@Getter
@@ -39,17 +38,12 @@ public class PollingScheduler {
 	private List<String> activeSources = List.of();
 	private DataStorage storage;
 
-	public PollingScheduler(ApiSourceRegistry registry, StorageFactory storageFactory, PollingConfig defaultConfig) {
+	public PollingScheduler(ApiSourceRegistry registry, StorageFactory storageFactory) {
 		this.registry = registry;
 		this.storageFactory = storageFactory;
-		this.defaultConfig = defaultConfig;
 	}
 
 	public synchronized void start(PollingConfig config) throws IOException {
-		if (isRunning) {
-			throw new IllegalStateException("Polling is already running");
-		}
-
 		validateConfig(config);
 		WriteMode writeMode = WriteMode.valueOf(config.getMode().toUpperCase(Locale.ROOT));
 
@@ -91,6 +85,7 @@ public class PollingScheduler {
 				if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
 					log.warn("Tasks did not finish in time, forcing shutdown");
 					executor.shutdownNow();
+
 				}
 			} catch (InterruptedException e) {
 				Thread.currentThread().interrupt();

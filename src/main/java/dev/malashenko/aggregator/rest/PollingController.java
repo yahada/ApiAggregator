@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,11 +28,13 @@ public class PollingController {
 
 	@PostMapping("/start")
 	public ResponseEntity<String> start(@RequestBody(required = false) StartPollingRequest request) throws IOException {
+		if (scheduler.isRunning()) {
+			return ResponseEntity.status(HttpStatus.CONFLICT).body("Polling has already started");
+		}
+
 		try {
 			scheduler.start(createConfigToRun(request));
 			return ResponseEntity.ok("Polling started");
-		} catch (IllegalStateException exception) {
-			return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
 		} catch (IllegalArgumentException exception) {
 			return ResponseEntity.badRequest().body(exception.getMessage());
 		}
@@ -45,7 +48,7 @@ public class PollingController {
 		config.setFile(request == null || request.file() == null ? defaultConfig.getFile() : request.file());
 		config.setMode(request == null || request.mode() == null ? defaultConfig.getMode() : request.mode());
 
-		Map<String, List<Map<String, String>>> sources = new LinkedHashMap<>(defaultConfig.getSources());
+		Map<String, List<Map<String, String>>> sources = new HashMap<>(defaultConfig.getSources());
 
 		if (request != null && request.sources() != null) {
 			sources.putAll(request.sources());
@@ -58,8 +61,9 @@ public class PollingController {
 	@PostMapping("/stop")
 	public ResponseEntity<String> stop() {
 		if (!scheduler.isRunning()) {
-			return ResponseEntity.status(HttpStatus.CONFLICT).body("Polling is not running");
+			return ResponseEntity.status(HttpStatus.CONFLICT).body("Polling has already stopped");
 		}
+
 		scheduler.stop();
 		return ResponseEntity.ok("Polling stopped");
 	}
@@ -73,11 +77,7 @@ public class PollingController {
 	}
 
 	@GetMapping("/data")
-	public ResponseEntity<?> getData(@RequestParam(required = false) String source) throws IOException {
-		try {
-			return ResponseEntity.ok(scheduler.readData(source));
-		} catch (IllegalArgumentException exception) {
-			return ResponseEntity.badRequest().body("Error: " + exception.getMessage());
-		}
+	public ResponseEntity<List<DataRecord>> getData(@RequestParam(required = false) String source) throws IOException {
+		return ResponseEntity.ok(scheduler.readData(source));
 	}
 }

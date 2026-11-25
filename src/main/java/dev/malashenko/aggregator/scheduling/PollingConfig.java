@@ -1,11 +1,9 @@
 package dev.malashenko.aggregator.scheduling;
 
-import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
