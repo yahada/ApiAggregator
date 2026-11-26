@@ -46,26 +46,26 @@ public class PollingScheduler {
 	public synchronized void start(PollingConfig config) throws IOException {
 		validateConfig(config);
 		WriteMode writeMode = WriteMode.valueOf(config.getMode().toUpperCase(Locale.ROOT));
+		this.currentN = config.getN();
+		this.currentT = config.getT();
 
-		log.info("Starting polling with n={}, t={}, mode={}", config.getN(), config.getT(), writeMode);
+		log.info("Starting polling with n={}, t={}, mode={}", currentN, currentT, writeMode);
 
 		this.storage = storageFactory.create(config.getFormat(), Path.of(config.getFile()));
 		if (writeMode == WriteMode.NEW) {
 			storage.save(List.of(), WriteMode.NEW);
 		}
 
-		this.currentN = config.getN();
-		this.currentT = config.getT();
 		this.activeSources = new ArrayList<>(config.getSources().keySet());
 
-		this.executor = Executors.newScheduledThreadPool(config.getN());
+		this.executor = Executors.newScheduledThreadPool(currentN);
 
 		for (Map.Entry<String, List<Map<String, String>>> entry : config.getSources().entrySet()) {
 			String sourceName = entry.getKey();
 			HttpApiSource source = registry.get(sourceName);
 			for (Map<String, String> params : entry.getValue()) {
 				PollingTask task = new PollingTask(sourceName, source, params, storage);
-				executor.scheduleWithFixedDelay(task, 0, config.getT(), TimeUnit.SECONDS);
+				executor.scheduleWithFixedDelay(task, 0, currentT, TimeUnit.SECONDS);
 			}
 		}
 
