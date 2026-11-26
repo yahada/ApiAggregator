@@ -25,13 +25,10 @@ public class Main {
 			log.info("ApiAggregator finished successfully");
 		} catch (IOException e) {
 			log.error("IO error: {}", e.getMessage(), e);
-			System.exit(1);
 		} catch (InterruptedException e) {
 			log.error("Interrupted: {}", e.getMessage(), e);
-			System.exit(1);
 		} catch (IllegalArgumentException e) {
 			log.error("Argument error: {}", e.getMessage());
-			System.exit(2);
 		}
 	}
 }
