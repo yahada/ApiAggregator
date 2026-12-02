@@ -27,7 +27,7 @@ public class CliApplication {
 			throw new IllegalArgumentException("Command is required: data or show");
 		}
 
-		String command = args[0].toLowerCase(Locale.ROOT);
+		String command = args[0].toLowerCase();
 
 		Map<String, String> params = parseParams(Arrays.copyOfRange(args, 1, args.length));
 
@@ -51,7 +51,7 @@ public class CliApplication {
 		String file = params.get("file");
 
 		if (file == null) {
-			file = "out." + format.toLowerCase(Locale.ROOT);
+			file = "out." + format.toLowerCase();
 		}
 
 		Path filePath = Path.of(file);
@@ -93,7 +93,7 @@ public class CliApplication {
 	}
 
 	private WriteMode parseWriteMode(String mode) {
-		return switch (mode.toLowerCase(Locale.ROOT)) {
+		return switch (mode.toLowerCase()) {
 			case "new" -> WriteMode.NEW;
 			case "append" -> WriteMode.APPEND;
 			default -> throw new IllegalArgumentException("Unsupported mode: " + mode);
@@ -118,7 +118,7 @@ public class CliApplication {
 
 	private void validateFileFormat(String format, Path path) {
 		String extension = getFileExtension(path);
-		String expectedExtension = format.toLowerCase(Locale.ROOT);
+		String expectedExtension = format.toLowerCase();
 
 		if (!extension.equals(expectedExtension)) {
 			throw new IllegalArgumentException("File format mismatch: format=" + format + "but file extension=." + extension);
@@ -126,7 +126,7 @@ public class CliApplication {
 	}
 
 	private String getFileExtension(Path path) {
-		String fileName = path.getFileName().toString().toLowerCase(Locale.ROOT);
+		String fileName = path.getFileName().toString().toLowerCase();
 		int lastDot = fileName.lastIndexOf('.');
 
 		if (lastDot == -1) {

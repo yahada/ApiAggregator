@@ -75,7 +75,7 @@ public class CsvStorage implements DataStorage {
 	@Override
 	public List<DataRecord> readAll() throws IOException {
 		if (Files.notExists(path) || Files.size(path) == 0) {
-			log.debug("CSV file not found or empty: {}", path);
+			log.info("CSV file not found or empty: {}", path);
 			return List.of();
 		}
 

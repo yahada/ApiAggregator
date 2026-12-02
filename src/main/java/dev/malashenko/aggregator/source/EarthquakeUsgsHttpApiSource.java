@@ -34,7 +34,7 @@ public class EarthquakeUsgsHttpApiSource extends HttpApiSource {
 	@Override
 	public List<DataRecord> fetch(Map<String, String> parameters) throws IOException, InterruptedException {
 		String url = buildUrl(BASE_URL, parameters);
-		log.debug("Fetching USGS data from: {}", url);
+		log.info("Fetching USGS data from: {}", url);
 		String json = httpResponder.get(url);
 		return map(json);
 	}
@@ -48,7 +48,7 @@ public class EarthquakeUsgsHttpApiSource extends HttpApiSource {
 		for (JsonNode feature : root.path("features")) {
 			JsonNode props = feature.path("properties");
 			String entityId = feature.path("id").asText("unknown");
-			Instant timestamp = Instant.ofEpochMilli(props.path("time").asLong(0));
+			Instant timestamp = Instant.ofEpochMilli(props.path("time").asLong());
 
 			Map<String, Object> metrics = new HashMap<>();
 			metrics.put("place", props.path("place").asText("unknown"));

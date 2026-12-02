@@ -35,7 +35,7 @@ public class KitsuHttpApiSource extends HttpApiSource {
 	@Override
 	public List<DataRecord> fetch(Map<String, String> parameters) throws IOException, InterruptedException {
 		String url = buildUrl(BASE_URL, parameters);
-		log.debug("Fetching Kitsu data from: {}", url);
+		log.info("Fetching Kitsu data from: {}", url);
 		String json = httpResponder.get(url);
 		return map(json);
 	}
@@ -57,8 +57,8 @@ public class KitsuHttpApiSource extends HttpApiSource {
 			if (attrs.path("averageRating").isNumber()) {
 				metrics.put("averageRating", attrs.path("averageRating").asDouble());
 			}
-			metrics.put("status", attrs.path("status").asText(""));
-			metrics.put("episodeCount", attrs.path("episodeCount").asInt(0));
+			metrics.put("status", attrs.path("status").asText("unknown"));
+			metrics.put("episodeCount", attrs.path("episodeCount").asInt());
 
 			records.add(new DataRecord("kitsu", entityId, timestamp, metrics));
 		}

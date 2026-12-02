@@ -35,7 +35,7 @@ public class HackerNewsHttpApiSource extends HttpApiSource {
 	@Override
 	public List<DataRecord> fetch(Map<String, String> parameters) throws IOException, InterruptedException {
 		String url = buildUrl(BASE_URL, parameters);
-		log.debug("Fetching HackerNews data from: {}", url);
+		log.info("Fetching HackerNews data from: {}", url);
 		String json = httpResponder.get(url);
 		return map(json);
 	}
@@ -47,7 +47,7 @@ public class HackerNewsHttpApiSource extends HttpApiSource {
 		List<DataRecord> records = new ArrayList<>();
 		for (JsonNode hit : root.path("hits")) {
 			String entityId = hit.path("objectID").asText("unknown");
-			Instant timestamp = Instant.ofEpochSecond(hit.path("created_at_i").asLong(0));
+			Instant timestamp = Instant.ofEpochSecond(hit.path("created_at_i").asLong());
 
 			Map<String, Object> metrics = new HashMap<>();
 			metrics.put("title", hit.path("title").asText("unknown"));
@@ -55,7 +55,7 @@ public class HackerNewsHttpApiSource extends HttpApiSource {
 				metrics.put("points", hit.path("points").asInt());
 			}
 			metrics.put("url", hit.path("url").asText(""));
-			metrics.put("num_comments", hit.path("num_comments").asInt(0));
+			metrics.put("num_comments", hit.path("num_comments").asInt());
 
 			records.add(new DataRecord("hackernews", entityId, timestamp, metrics));
 		}
