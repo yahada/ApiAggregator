@@ -32,7 +32,7 @@ public class HttpResponder {
 		int statusCode = response.statusCode();
 		log.info("HTTP response received: status {} from {}", statusCode, url);
 
-		if (statusCode >= 400) {
+		if (statusCode < 200 || statusCode >= 300) {
 			log.warn("HTTP error {} from {}: {}", statusCode, url, response.body());
 			throw new IOException("HTTP error: " + statusCode);
 		}

@@ -45,7 +45,7 @@ public class JsonStorage implements DataStorage {
 	@Override
 	public List<DataRecord> readAll() throws IOException {
 		if (Files.notExists(path) || Files.size(path) == 0) {
-			log.debug("JSON file not found or empty: {}", path);
+			log.info("JSON file not found or empty: {}", path);
 			return List.of();
 		}
 
