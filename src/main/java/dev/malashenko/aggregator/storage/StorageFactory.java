@@ -15,7 +15,7 @@ public class StorageFactory {
 	}
 
 	public DataStorage create(String format, Path path) {
-		return switch (format.toLowerCase(Locale.ROOT)) {
+		return switch (format.toLowerCase()) {
 			case "json" -> new JsonStorage(path, objectMapper);
 			case "csv" -> new CsvStorage(path, objectMapper);
 			default -> throw new IllegalArgumentException("Unsupported format: " + format);

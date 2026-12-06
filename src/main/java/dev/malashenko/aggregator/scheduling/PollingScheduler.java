@@ -14,10 +14,12 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -45,7 +47,7 @@ public class PollingScheduler {
 
 	public synchronized void start(PollingConfig config) throws IOException {
 		validateConfig(config);
-		WriteMode writeMode = WriteMode.valueOf(config.getMode().toUpperCase(Locale.ROOT));
+		WriteMode writeMode = WriteMode.valueOf(config.getMode().toUpperCase());
 		this.currentN = config.getN();
 		this.currentT = config.getT();
 
@@ -63,9 +65,17 @@ public class PollingScheduler {
 		for (Map.Entry<String, List<Map<String, String>>> entry : config.getSources().entrySet()) {
 			String sourceName = entry.getKey();
 			HttpApiSource source = registry.get(sourceName);
+			Set<Map<String, String>> seen = new HashSet<>();
 			for (Map<String, String> params : entry.getValue()) {
+				if (currentT > 0 && !seen.add(Map.copyOf(params))) {
+					continue;
+				}
 				PollingTask task = new PollingTask(sourceName, source, params, storage);
-				executor.scheduleWithFixedDelay(task, 0, currentT, TimeUnit.SECONDS);
+				if (currentT == 0) {
+					repeatImmediately(task);
+				} else {
+					executor.scheduleWithFixedDelay(task, 0, currentT, TimeUnit.SECONDS);
+				}
 			}
 		}
 
@@ -82,7 +92,7 @@ public class PollingScheduler {
 		if (executor != null) {
 			executor.shutdown();
 			try {
-				if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
+				if (!executor.awaitTermination(15, TimeUnit.SECONDS)) {
 					log.warn("Tasks did not finish in time, forcing shutdown");
 					executor.shutdownNow();
 
@@ -113,8 +123,8 @@ public class PollingScheduler {
 		if (config.getN() < 1) {
 			throw new IllegalArgumentException("n must be greater than zero");
 		}
-		if (config.getT() < 1) {
-			throw new IllegalArgumentException("t must be greater than zero");
+		if (config.getT() < 0) {
+			throw new IllegalArgumentException("t must be greater than or equal to zero");
 		}
 		if (config.getFormat() == null || config.getFormat().isBlank()) {
 			throw new IllegalArgumentException("format is required");
@@ -128,6 +138,28 @@ public class PollingScheduler {
 		if (config.getSources() == null || config.getSources().isEmpty()) {
 			throw new IllegalArgumentException("At least one source is required");
 		}
+	}
+
+	private void repeatImmediately(PollingTask task) {
+		Runnable repeat = new Runnable() {
+			@Override
+			public void run() {
+				if (executor.isShutdown()) {
+					return;
+				}
+				task.run();
+				if (!executor.isShutdown()) {
+					try {
+						executor.execute(this);
+					} catch (RejectedExecutionException exception) {
+						if (!executor.isShutdown()) {
+							throw exception;
+						}
+					}
+				}
+			}
+		};
+		executor.execute(repeat);
 	}
 
 	@PreDestroy

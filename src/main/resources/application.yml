@@ -8,8 +8,8 @@ logging:
     file: "%d{HH:mm:ss.SSS} %msg%n"
 
 polling:
-  n: 3
-  t: 15
+  n: 6
+  t: 10
   format: json
   file: out.json
   mode: new
@@ -17,8 +17,8 @@ polling:
     usgs:
       - limit: "5"
         orderby: time
-      - minmagnitude: "4.5"
-        limit: "5"
+      - limit: "5"
+        orderby: time
     hackernews:
       - query: java
         hitsPerPage: "10"
