@@ -10,9 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/polling")
@@ -40,20 +38,20 @@ public class PollingController {
 	}
 
 	private PollingConfig createConfigToRun(StartPollingRequest request) {
-		PollingConfig config = new PollingConfig();
-		config.setN(request == null || request.n() == null ? defaultConfig.getN() : request.n());
-		config.setT(request == null || request.t() == null ? defaultConfig.getT() : request.t());
-		config.setFormat(request == null || request.format() == null ? defaultConfig.getFormat() : request.format());
-		config.setFile(request == null || request.file() == null ? defaultConfig.getFile() : request.file());
-		config.setMode(request == null || request.mode() == null ? defaultConfig.getMode() : request.mode());
-
-		Map<String, List<Map<String, String>>> sources = new HashMap<>(defaultConfig.getSources());
-
-		if (request != null && request.sources() != null) {
-			sources.putAll(request.sources());
+		if (request == null) {
+			return defaultConfig;
 		}
 
-		config.setSources(sources);
+		PollingConfig config = new PollingConfig();
+		config.setN(request.n() == null ? defaultConfig.getN() : request.n());
+		config.setT(request.t() == null ? defaultConfig.getT() : request.t());
+		config.setFormat(request.format() == null ? defaultConfig.getFormat() : request.format());
+		config.setFile(request.file() == null ? defaultConfig.getFile() : request.file());
+		config.setMode(request.mode() == null ? defaultConfig.getMode() : request.mode());
+
+		config.setSources(request.sources() == null
+			? defaultConfig.getSources()
+			: request.sources());
 		return config;
 	}
 

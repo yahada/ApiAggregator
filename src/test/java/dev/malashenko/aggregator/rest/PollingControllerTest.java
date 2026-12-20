@@ -53,7 +53,7 @@ class PollingControllerTest {
 	}
 
 	@Test
-	void overridesProvidedFieldsAndReplacesOnlyProvidedSourceParameters() throws Exception {
+	void overridesProvidedFieldsAndReplacesSources() throws Exception {
 		String request = """
 			{"n":4,"format":"csv","sources":{"usgs":[{"limit":"5"}]}}
 			""";
@@ -66,8 +66,7 @@ class PollingControllerTest {
 		ArgumentCaptor<PollingConfig> config = ArgumentCaptor.forClass(PollingConfig.class);
 		verify(scheduler).start(config.capture());
 		assertConfig(config.getValue(), 4, 10, "csv", "results.json", "new");
-		assertEquals(List.of(Map.of("limit", "5")), config.getValue().getSources().get("usgs"));
-		assertEquals(defaults.getSources().get("kitsu"), config.getValue().getSources().get("kitsu"));
+		assertEquals(Map.of("usgs", List.of(Map.of("limit", "5"))), config.getValue().getSources());
 	}
 
 	@Test

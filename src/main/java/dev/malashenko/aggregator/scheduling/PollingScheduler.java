@@ -92,7 +92,7 @@ public class PollingScheduler {
 		if (executor != null) {
 			executor.shutdown();
 			try {
-				if (!executor.awaitTermination(15, TimeUnit.SECONDS)) {
+				if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
 					log.warn("Tasks did not finish in time, forcing shutdown");
 					executor.shutdownNow();
 
@@ -153,7 +153,7 @@ public class PollingScheduler {
 						executor.execute(this);
 					} catch (RejectedExecutionException exception) {
 						if (!executor.isShutdown()) {
-							throw exception;
+							log.error("Could not reschedule polling task", exception);
 						}
 					}
 				}
