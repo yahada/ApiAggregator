@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 @RestController
@@ -25,42 +26,18 @@ public class PollingController {
 
 	@PostMapping("/start")
 	public ResponseEntity<String> start(@RequestBody(required = false) StartPollingRequest request) throws IOException {
-		if (scheduler.isRunning()) {
-			return ResponseEntity.status(HttpStatus.CONFLICT).body("Polling has already started");
-		}
-
 		try {
 			scheduler.start(createConfigToRun(request));
 			return ResponseEntity.ok("Polling started");
 		} catch (IllegalArgumentException exception) {
 			return ResponseEntity.badRequest().body(exception.getMessage());
+		} catch (IllegalStateException exception) {
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
 		}
-	}
-
-	private PollingConfig createConfigToRun(StartPollingRequest request) {
-		if (request == null) {
-			return defaultConfig;
-		}
-
-		PollingConfig config = new PollingConfig();
-		config.setN(request.n() == null ? defaultConfig.getN() : request.n());
-		config.setT(request.t() == null ? defaultConfig.getT() : request.t());
-		config.setFormat(request.format() == null ? defaultConfig.getFormat() : request.format());
-		config.setFile(request.file() == null ? defaultConfig.getFile() : request.file());
-		config.setMode(request.mode() == null ? defaultConfig.getMode() : request.mode());
-
-		config.setSources(request.sources() == null
-			? defaultConfig.getSources()
-			: request.sources());
-		return config;
 	}
 
 	@PostMapping("/stop")
 	public ResponseEntity<String> stop() {
-		if (!scheduler.isRunning()) {
-			return ResponseEntity.status(HttpStatus.CONFLICT).body("Polling has already stopped");
-		}
-
 		scheduler.stop();
 		return ResponseEntity.ok("Polling stopped");
 	}
@@ -76,5 +53,25 @@ public class PollingController {
 	@GetMapping("/data")
 	public ResponseEntity<List<DataRecord>> getData(@RequestParam(required = false) String source) throws IOException {
 		return ResponseEntity.ok(scheduler.readData(source));
+	}
+
+	private PollingConfig createConfigToRun(StartPollingRequest request) {
+		if (request == null) {
+			return defaultConfig;
+		}
+
+		PollingConfig config = new PollingConfig();
+		config.setN(request.n() == null ? defaultConfig.getN() : request.n());
+		config.setT(request.t() == null ? defaultConfig.getT() : request.t());
+		config.setFormat(request.format() == null ? defaultConfig.getFormat() : request.format());
+		config.setFile(request.file() == null ? defaultConfig.getFile() : request.file());
+		config.setMode(request.mode() == null ? defaultConfig.getMode() : request.mode());
+
+		var sources = new LinkedHashMap<>(defaultConfig.getSources());
+		if (request.sources() != null) {
+			sources.putAll(request.sources());
+		}
+		config.setSources(sources);
+		return config;
 	}
 }

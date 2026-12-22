@@ -98,6 +98,14 @@ Spring Boot-приложение, которое параллельно опра
 | `timestamp` | `Instant` | Время события; `Instant.EPOCH` если недоступно |
 | `metrics` | `Map<String, Object>` | Произвольные метрики (магнитуда, рейтинг, заголовок и т.д.) |
 
+## Сборка и тестирование
+
+```bash
+./gradlew clean build
+```
+
+HTML-отчёт JaCoCo находится в `build/reports/jacoco/test/html/index.html`.
+
 ## Запуск
 
 ```bash

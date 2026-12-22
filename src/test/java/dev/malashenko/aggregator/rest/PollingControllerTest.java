@@ -18,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -35,7 +34,6 @@ class PollingControllerTest {
 	@BeforeEach
 	void setUp() {
 		scheduler = mock(PollingScheduler.class);
-		when(scheduler.isRunning()).thenReturn(false);
 		defaults = defaultConfig();
 		mockMvc = MockMvcBuilders.standaloneSetup(new PollingController(scheduler, defaults)).build();
 	}
@@ -53,7 +51,7 @@ class PollingControllerTest {
 	}
 
 	@Test
-	void overridesProvidedFieldsAndReplacesSources() throws Exception {
+	void replacesOnlyTheConfiguredSourceParameters() throws Exception {
 		String request = """
 			{"n":4,"format":"csv","sources":{"usgs":[{"limit":"5"}]}}
 			""";
@@ -66,7 +64,10 @@ class PollingControllerTest {
 		ArgumentCaptor<PollingConfig> config = ArgumentCaptor.forClass(PollingConfig.class);
 		verify(scheduler).start(config.capture());
 		assertConfig(config.getValue(), 4, 10, "csv", "results.json", "new");
-		assertEquals(Map.of("usgs", List.of(Map.of("limit", "5"))), config.getValue().getSources());
+		assertEquals(Map.of(
+			"usgs", List.of(Map.of("limit", "5")),
+			"kitsu", defaults.getSources().get("kitsu")
+		), config.getValue().getSources());
 	}
 
 	@Test
@@ -81,22 +82,17 @@ class PollingControllerTest {
 
 	@Test
 	void returnsConflictWhenPollingIsAlreadyRunning() throws Exception {
-		when(scheduler.isRunning()).thenReturn(true);
+		doThrow(new IllegalStateException("Polling has already started"))
+			.when(scheduler).start(any(PollingConfig.class));
 
 		mockMvc.perform(post("/polling/start"))
 			.andExpect(status().isConflict())
 			.andExpect(content().string("Polling has already started"));
-		verify(scheduler, never()).start(any(PollingConfig.class));
+		verify(scheduler).start(any(PollingConfig.class));
 	}
 
 	@Test
-	void stopsRunningPollingAndRejectsStopWhenAlreadyStopped() throws Exception {
-		when(scheduler.isRunning()).thenReturn(false, true);
-
-		mockMvc.perform(post("/polling/stop"))
-			.andExpect(status().isConflict())
-			.andExpect(content().string("Polling has already stopped"));
-		verify(scheduler, never()).stop();
+	void stopsPolling() throws Exception {
 		mockMvc.perform(post("/polling/stop"))
 			.andExpect(status().isOk())
 			.andExpect(content().string("Polling stopped"));

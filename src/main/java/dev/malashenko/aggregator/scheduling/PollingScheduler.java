@@ -9,6 +9,7 @@ import dev.malashenko.aggregator.storage.StorageFactory;
 import jakarta.annotation.PreDestroy;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -18,10 +19,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.Executors;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 @Slf4j
 @Component
@@ -29,8 +27,8 @@ public class PollingScheduler {
 
 	private final ApiSourceRegistry registry;
 	private final StorageFactory storageFactory;
-
-	private ScheduledExecutorService executor;
+	private final ObjectProvider<ScheduledThreadPoolExecutor> pools;
+	private ScheduledThreadPoolExecutor executor;
 	@Getter
 	private volatile boolean isRunning = false;
 	@Getter
@@ -40,12 +38,20 @@ public class PollingScheduler {
 	private List<String> activeSources = List.of();
 	private DataStorage storage;
 
-	public PollingScheduler(ApiSourceRegistry registry, StorageFactory storageFactory) {
+	public PollingScheduler(ApiSourceRegistry registry,
+	                        StorageFactory storageFactory,
+	                        ObjectProvider<ScheduledThreadPoolExecutor> pools
+	) {
 		this.registry = registry;
 		this.storageFactory = storageFactory;
+		this.pools = pools;
 	}
 
 	public synchronized void start(PollingConfig config) throws IOException {
+		if (isRunning) {
+			throw new IllegalStateException("Polling has already started");
+		}
+
 		validateConfig(config);
 		WriteMode writeMode = WriteMode.valueOf(config.getMode().toUpperCase());
 		this.currentN = config.getN();
@@ -59,23 +65,25 @@ public class PollingScheduler {
 		}
 
 		this.activeSources = new ArrayList<>(config.getSources().keySet());
+		executor = pools.getObject();
+		this.executor.setCorePoolSize(currentN);
 
-		this.executor = Executors.newScheduledThreadPool(currentN);
+
+		long delay = currentT == 0 ? 1 : currentT;
+		TimeUnit unit = currentT == 0 ? TimeUnit.NANOSECONDS : TimeUnit.SECONDS;
 
 		for (Map.Entry<String, List<Map<String, String>>> entry : config.getSources().entrySet()) {
 			String sourceName = entry.getKey();
 			HttpApiSource source = registry.get(sourceName);
 			Set<Map<String, String>> seen = new HashSet<>();
+
 			for (Map<String, String> params : entry.getValue()) {
-				if (currentT > 0 && !seen.add(Map.copyOf(params))) {
+				if (!seen.add(Map.copyOf(params))) {
 					continue;
 				}
+
 				PollingTask task = new PollingTask(sourceName, source, params, storage);
-				if (currentT == 0) {
-					repeatImmediately(task);
-				} else {
-					executor.scheduleWithFixedDelay(task, 0, currentT, TimeUnit.SECONDS);
-				}
+				executor.scheduleWithFixedDelay(task, 0, delay, unit);
 			}
 		}
 
@@ -138,28 +146,6 @@ public class PollingScheduler {
 		if (config.getSources() == null || config.getSources().isEmpty()) {
 			throw new IllegalArgumentException("At least one source is required");
 		}
-	}
-
-	private void repeatImmediately(PollingTask task) {
-		Runnable repeat = new Runnable() {
-			@Override
-			public void run() {
-				if (executor.isShutdown()) {
-					return;
-				}
-				task.run();
-				if (!executor.isShutdown()) {
-					try {
-						executor.execute(this);
-					} catch (RejectedExecutionException exception) {
-						if (!executor.isShutdown()) {
-							log.error("Could not reschedule polling task", exception);
-						}
-					}
-				}
-			}
-		};
-		executor.execute(repeat);
 	}
 
 	@PreDestroy

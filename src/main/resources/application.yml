@@ -19,12 +19,13 @@ polling:
         orderby: time
       - limit: "5"
         orderby: time
+        minmagnitude: "4"
     hackernews:
       - query: java
         hitsPerPage: "10"
       - query: spring
         hitsPerPage: "10"
     kitsu:
-      - page[limit]: "5"
-      - filter[status]: current
-        page[limit]: "5"
+      - "[page[limit]]": "5"
+      - "[filter[status]]": current
+        "[page[limit]]": "5"

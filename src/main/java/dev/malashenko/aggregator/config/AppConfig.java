@@ -9,9 +9,12 @@ import dev.malashenko.aggregator.scheduling.PollingConfig;
 import dev.malashenko.aggregator.source.ApiSourceRegistry;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Scope;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.net.http.HttpClient;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 
 @Configuration
 public class AppConfig {
@@ -36,5 +39,11 @@ public class AppConfig {
 	@Bean
 	public ApiSourceRegistry apiSourceRegistry(HttpResponder httpResponder, ObjectMapper objectMapper) {
 		return new ApiSourceRegistry(httpResponder, objectMapper);
+	}
+
+	@Bean
+	@Scope("prototype")
+	public ScheduledThreadPoolExecutor scheduledThreadPoolExecutor() {
+		return new ScheduledThreadPoolExecutor(1);
 	}
 }
