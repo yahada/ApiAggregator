@@ -78,7 +78,7 @@ public class PollingScheduler {
 			Set<Map<String, String>> seen = new HashSet<>();
 
 			for (Map<String, String> params : entry.getValue()) {
-				if (!seen.add(Map.copyOf(params))) {
+				if (currentT > 0 && !seen.add(Map.copyOf(params))) {
 					continue;
 				}
 
