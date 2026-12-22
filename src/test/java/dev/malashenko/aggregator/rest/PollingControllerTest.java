@@ -46,7 +46,7 @@ class PollingControllerTest {
 
 		ArgumentCaptor<PollingConfig> config = ArgumentCaptor.forClass(PollingConfig.class);
 		verify(scheduler).start(config.capture());
-		assertConfig(config.getValue(), 2, 10, "json", "results.json", "new");
+		assertConfig(config.getValue(), 2, "json");
 		assertEquals(defaults.getSources(), config.getValue().getSources());
 	}
 
@@ -63,7 +63,7 @@ class PollingControllerTest {
 
 		ArgumentCaptor<PollingConfig> config = ArgumentCaptor.forClass(PollingConfig.class);
 		verify(scheduler).start(config.capture());
-		assertConfig(config.getValue(), 4, 10, "csv", "results.json", "new");
+		assertConfig(config.getValue(), 4, "csv");
 		assertEquals(Map.of(
 			"usgs", List.of(Map.of("limit", "5")),
 			"kitsu", defaults.getSources().get("kitsu")
@@ -146,11 +146,11 @@ class PollingControllerTest {
 		return config;
 	}
 
-	private void assertConfig(PollingConfig config, int n, int t, String format, String file, String mode) {
+	private void assertConfig(PollingConfig config, int n, String format) {
 		assertEquals(n, config.getN());
-		assertEquals(t, config.getT());
+		assertEquals(defaults.getT(), config.getT());
 		assertEquals(format, config.getFormat());
-		assertEquals(file, config.getFile());
-		assertEquals(mode, config.getMode());
+		assertEquals(defaults.getFile(), config.getFile());
+		assertEquals(defaults.getMode(), config.getMode());
 	}
 }

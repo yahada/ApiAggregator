@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Path;
-import java.util.Locale;
 
 @Component
 public class StorageFactory {

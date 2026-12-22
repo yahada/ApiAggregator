@@ -30,8 +30,8 @@ public class PollingTask implements Runnable {
 	@Override
 	public void run() {
 		String paramsStr = params.entrySet().stream()
-				                   .map(e -> e.getKey() + "=" + e.getValue())
-				                   .collect(Collectors.joining(" "));
+			                   .map(e -> e.getKey() + "=" + e.getValue())
+			                   .collect(Collectors.joining(" "));
 
 		log.info("[START] {} {}", sourceName, paramsStr);
 		String result = "ERROR";

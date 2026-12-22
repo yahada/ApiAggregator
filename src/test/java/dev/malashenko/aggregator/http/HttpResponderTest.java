@@ -3,10 +3,12 @@ package dev.malashenko.aggregator.http;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
 import java.io.IOException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -31,7 +33,7 @@ class HttpResponderTest {
 	}
 
 	private void mockClientResponse(HttpResponse<String> response) throws Exception {
-		when(client.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(response);
+		when(client.<String>send(any(HttpRequest.class), any())).thenReturn(response);
 	}
 
 	private String executeRequest() throws IOException, InterruptedException {
@@ -52,8 +54,8 @@ class HttpResponderTest {
 	}
 
 	@Test
-	void rejectsInvalidUrlBeforeSendingRequest() throws Exception {
+	void rejectsInvalidUrlBeforeSendingRequest() {
 		assertThrows(IllegalArgumentException.class, () -> responder.get("not a url"));
-		verify(client, never()).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
+		verifyNoInteractions(client);
 	}
 }
