@@ -39,7 +39,7 @@ public class PollingTask implements Runnable {
 			List<DataRecord> records = source.fetch(params);
 			storage.save(records, WriteMode.APPEND);
 			result = "OK records=" + records.size();
-		} catch (IOException exception) {
+		} catch (IOException | RuntimeException exception) {
 			result = "ERROR: " + exception.getMessage();
 			log.warn("Polling {} failed: {}", sourceName, exception.getMessage());
 		} catch (InterruptedException exception) {
