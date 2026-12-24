@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Slf4j
 @Component
@@ -29,8 +30,7 @@ public class PollingScheduler {
 	private final StorageFactory storageFactory;
 	private final ObjectProvider<ScheduledThreadPoolExecutor> pools;
 	private ScheduledThreadPoolExecutor executor;
-	@Getter
-	private volatile boolean isRunning = false;
+	private final AtomicBoolean isRunning = new AtomicBoolean(false);
 	@Getter
 	private int currentN;
 	@Getter
@@ -48,7 +48,7 @@ public class PollingScheduler {
 	}
 
 	public synchronized void start(PollingConfig config) throws IOException {
-		if (isRunning) {
+		if (isRunning.get()) {
 			throw new IllegalStateException("Polling has already started");
 		}
 
@@ -68,7 +68,6 @@ public class PollingScheduler {
 		executor = pools.getObject();
 		this.executor.setCorePoolSize(currentN);
 
-
 		long delay = currentT == 0 ? 1 : currentT;
 		TimeUnit unit = currentT == 0 ? TimeUnit.NANOSECONDS : TimeUnit.SECONDS;
 
@@ -87,12 +86,12 @@ public class PollingScheduler {
 			}
 		}
 
-		this.isRunning = true;
+		this.isRunning.set(true);
 		log.info("Polling started successfully");
 	}
 
 	public synchronized void stop() {
-		if (!isRunning) {
+		if (!isRunning.get()) {
 			return;
 		}
 		log.info("Stopping polling...");
@@ -111,9 +110,13 @@ public class PollingScheduler {
 			}
 		}
 
-		this.isRunning = false;
+		this.isRunning.set(false);
 		this.activeSources = List.of();
 		log.info("Polling stopped.");
+	}
+
+	public boolean isRunning() {
+		return isRunning.get();
 	}
 
 	public synchronized List<String> getActiveSources() {
@@ -145,6 +148,22 @@ public class PollingScheduler {
 		}
 		if (config.getSources() == null || config.getSources().isEmpty()) {
 			throw new IllegalArgumentException("At least one source is required");
+		}
+
+		for (var source : config.getSources().entrySet()) {
+			String name = source.getKey();
+			if (name == null) {
+				throw new IllegalArgumentException("Source name must not be null");
+			}
+			if (source.getValue() == null) {
+				throw new IllegalArgumentException("Parameter sets must not be null for source: " + name);
+			}
+			for (Map<String, String> params : source.getValue()) {
+				if (params == null || params.entrySet().stream()
+					                      .anyMatch(param -> param.getKey() == null || param.getValue() == null)) {
+					throw new IllegalArgumentException("Parameters must not contain null for source: " + name);
+				}
+			}
 		}
 	}
 

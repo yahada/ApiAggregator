@@ -2,7 +2,6 @@ package dev.malashenko.aggregator.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import dev.malashenko.aggregator.http.HttpResponder;
 import dev.malashenko.aggregator.source.ApiSourceRegistry;
@@ -19,7 +18,6 @@ public class AppConfig {
 	public ObjectMapper objectMapper() {
 		return new ObjectMapper()
 			       .registerModule(new JavaTimeModule())
-			       .registerModule(new Jdk8Module())
 			       .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 	}
 

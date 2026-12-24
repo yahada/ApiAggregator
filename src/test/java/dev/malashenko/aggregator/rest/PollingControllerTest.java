@@ -122,8 +122,10 @@ class PollingControllerTest {
 
 	@Test
 	void returnsDataAndPassesOptionalSourceFilter() throws Exception {
-		DataRecord record = new DataRecord("usgs", "event-1", Instant.parse("2024-01-01T00:00:00Z"), Map.of("place", "Alaska"));
-		when(scheduler.readData("usgs")).thenReturn(List.of(record));
+		DataRecord record1 = new DataRecord("usgs", "event-1", Instant.parse("2024-01-01T00:00:00Z"), Map.of("place", "Alaska"));
+		DataRecord record2 = new DataRecord("kitsu", "event-2", Instant.parse("2024-01-01T00:00:00Z"), Map.of("name", "One Piece"));
+
+		when(scheduler.readData("usgs")).thenReturn(List.of(record1, record2));
 
 		mockMvc.perform(get("/polling/data").param("source", "usgs"))
 			.andExpect(status().isOk())
